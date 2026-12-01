@@ -50,7 +50,7 @@
   "peerDependencies": {
     "@constl/ipa": "^2.0.3",
     "@constl/mandataire": "^3.3.0",
-    "@constl/serveur": "^2.1.9",
+    "@constl/serveur": "^2.1.9 || ^3.0.0",
     "electron": "^45.5.0"
   },
   "dependencies": {
