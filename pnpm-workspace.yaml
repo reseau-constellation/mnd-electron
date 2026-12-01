@@ -1,2 +1,26 @@
 packages:
   - "packages/*"
+
+allowBuilds:
+  '@ipshipyard/node-datachannel': false
+  aws-sdk: false
+  bufferutil: true
+  classic-level: true
+  core-js: true
+  electron: set this to true or false
+  esbuild: true
+  iso-constants@https://codeload.github.com/inverted-capital/iso-constants/tar.gz/2af6fdfb2cacaa03ebd58543703918783e62649f: true
+  nx: false
+  simple-git-hooks: false
+  vue-demi: false
+blockExoticSubdeps: false
+
+minimumReleaseAgeExclude:
+  - "@constl/ipa@2.0.2 || 2.0.5 || 2.0.6"
+  - "@constl/utils-ipa@3.2.0"
+  - "@constl/mandataire@3.3.0 || 3.3.3"
+  - "@constl/vue@1.1.0 || 1.1.2"
+  - "@constl/serveur@3.0.0"
+
+overrides:
+  magic-string: "0.30.15"

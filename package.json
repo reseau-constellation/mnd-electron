@@ -14,24 +14,5 @@
     "lerna": "^9.0.0",
     "playwright": "^1.44.1",
     "vitest": "^4.0.0"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "bufferutil",
-      "classic-level",
-      "core-js",
-      "electron",
-      "esbuild",
-      "iso-constants",
-      "msgpackr-extract",
-      "node-datachannel",
-      "@ipshipyard/node-datachannel",
-      "nx",
-      "simple-git-hooks",
-      "vue-demi"
-    ],
-    "overrides": {
-      "magic-string": "0.30.15"
-    }
   }
 }

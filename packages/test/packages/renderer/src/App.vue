@@ -6,7 +6,7 @@ const constl = utiliserConstellation();
 const serveur = utiliserServeurLocalConstellation();
 
 // Fonctionalités Constellation
-const id = obt(constl.obtIdCompte);
+const id = obt(constl.compte.obtIdCompte);
 const noms = suivre(constl.profil.suivreNoms);
 
 const ajouterNom = async () => {

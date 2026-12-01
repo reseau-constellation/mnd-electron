@@ -1,12 +1,12 @@
-import type { client, mandataire } from "@constl/ipa";
-import type {
+import {
+  EnveloppeAppli,
   ErreurMandataire,
   MessageDIpa,
   MessageErreurDIpa,
   MessagePourIpa,
 } from "@constl/mandataire";
 import TypedEmitter from "typed-emitter";
-
+import type { Oublier } from "@constl/interface"
 import {
   CODE_MESSAGE_D_IPA,
   CODE_MESSAGE_DE_SERVEUR,
@@ -25,6 +25,8 @@ import electron from "electron";
 import { EventEmitter, once } from "events";
 import { join } from "path";
 import { Lock } from "semaphore-async-await";
+import { OptionsConstellation } from "@constl/ipa/dist/constellation";
+import { Appli } from "@constl/ipa";
 
 const { app, ipcMain } = electron;
 const CODE_PRÊT = "prêt";
@@ -38,10 +40,10 @@ export class GestionnaireFenêtres {
   importationIPA: Promise<typeof import("@constl/ipa")>;
   importationServeur?: Promise<typeof import("@constl/serveur")>;
   journal?: (msg: string) => void;
-  opts?: client.optsConstellation;
+  opts?: OptionsConstellation;
 
   fenêtres: { [key: string]: BrowserWindow };
-  constellation: mandataire.EnveloppeIpa | undefined;
+  constellation: EnveloppeAppli | undefined;
   verrouServeur: Lock;
   événements: TypedEmitter<ÉvénementsGestionnaire>;
   connexionServeur?: Awaited<
@@ -52,7 +54,7 @@ export class GestionnaireFenêtres {
       >["lancerServeur"]
     >
   >;
-  requêtesServeur: { [idSuivi: string]: () => void };
+  requêtesServeur: { [idSuivi: string]: (() => void) | Oublier };
 
   constructor({
     enDéveloppement,
@@ -65,7 +67,7 @@ export class GestionnaireFenêtres {
     importationIPA: Promise<typeof import("@constl/ipa")>;
     importationServeur?: Promise<typeof import("@constl/serveur")>;
     journal?: (msg: string) => void;
-    opts?: client.optsConstellation;
+    opts?: OptionsConstellation;
   }) {
     this.enDéveloppement = enDéveloppement;
     this.importationIPA = importationIPA;
@@ -82,18 +84,22 @@ export class GestionnaireFenêtres {
   }
 
   async initialiser() {
-    const { EnveloppeIpa } = (await this.importationIPA).mandataire;
-    const opts: client.optsConstellation = {
-      dossier: join(
-        app.getPath("userData"),
-        this.enDéveloppement ? "constl-dév" : "constl",
-      ),
+    const { Constellation } = await this.importationIPA;
+    const opts: OptionsConstellation = {
+      services: {
+        dossier: {
+          dossier: join(
+            app.getPath("userData"),
+            this.enDéveloppement ? "constl-dév" : "constl",
+          )
+        },
+      },
       ...this.opts,
     };
-    this.constellation = new EnveloppeIpa(
+    this.constellation = new EnveloppeAppli(
       (m: MessageDIpa) => this.envoyerMessageDIpa(m),
       (e: ErreurMandataire) => this.envoyerErreur(e),
-      opts,
+      () => new Constellation(opts) as Appli,
     );
     ipcMain.on(
       CODE_MESSAGE_POUR_SERVEUR,
@@ -258,15 +264,15 @@ export class GestionnaireFenêtres {
   async gérerMessageAuthServeur(message: messageAuthServeur) {
     switch (message.contenu.type) {
       case "approuverRequête":
-        this.connexionServeur?.approuverRequête(message.contenu.idRequête);
+        this.connexionServeur?.actions?.approuverRequête(message.contenu.idRequête);
         break;
 
       case "refuserRequête":
-        this.connexionServeur?.refuserRequête(message.contenu.idRequête);
+        this.connexionServeur?.actions?.refuserRequête(message.contenu.idRequête);
         break;
 
       case "suivreRequêtes": {
-        const fOublierSuivi = this.connexionServeur?.suivreRequêtes(
+        const fOublierSuivi = await this.connexionServeur?.actions?.suivreRequêtes(
           (requêtes) => {
             const messageRetour: messageRequêtesConnexion = {
               type: "requêtesConnexion",
@@ -281,12 +287,12 @@ export class GestionnaireFenêtres {
       }
       case "oublierRequêtes":
       case "oublierConnexions":
-        this.requêtesServeur[message.contenu.idSuivi]?.();
+        await this.requêtesServeur[message.contenu.idSuivi]?.();
         delete this.requêtesServeur[message.contenu.idSuivi];
         break;
 
       case "suivreConnexions": {
-        const fOublierSuivi = this.connexionServeur?.suivreConnexions(
+        const fOublierSuivi = await this.connexionServeur?.actions?.suivreConnexions(
           (connexions) => {
             const messageRetour: messageConnexions = {
               type: "connexions",
@@ -301,7 +307,7 @@ export class GestionnaireFenêtres {
       }
 
       case "révoquerAccès":
-        this.connexionServeur?.révoquerAccès(message.contenu.idRequête);
+        this.connexionServeur?.actions?.révoquerAccès(message.contenu.idRequête);
         break;
 
       default:
