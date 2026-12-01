@@ -1,13 +1,4 @@
 import {
-  EnveloppeAppli,
-  ErreurMandataire,
-  MessageDIpa,
-  MessageErreurDIpa,
-  MessagePourIpa,
-} from "@constl/mandataire";
-import TypedEmitter from "typed-emitter";
-import type { Oublier } from "@constl/interface"
-import {
   CODE_MESSAGE_D_IPA,
   CODE_MESSAGE_DE_SERVEUR,
   CODE_MESSAGE_POUR_IPA,
@@ -20,13 +11,22 @@ import {
   messagePrêtDeServeur,
   messageRequêtesConnexion,
 } from "@/messages.js";
+import type { Oublier } from "@constl/interface";
+import { Appli } from "@constl/ipa";
+import { OptionsConstellation } from "@constl/ipa/dist/constellation";
+import {
+  EnveloppeAppli,
+  ErreurMandataire,
+  MessageDIpa,
+  MessageErreurDIpa,
+  MessagePourIpa,
+} from "@constl/mandataire";
 import type { BrowserWindow, IpcMainEvent } from "electron";
 import electron from "electron";
 import { EventEmitter, once } from "events";
 import { join } from "path";
 import { Lock } from "semaphore-async-await";
-import { OptionsConstellation } from "@constl/ipa/dist/constellation";
-import { Appli } from "@constl/ipa";
+import TypedEmitter from "typed-emitter";
 
 const { app, ipcMain } = electron;
 const CODE_PRÊT = "prêt";
@@ -87,14 +87,14 @@ export class GestionnaireFenêtres {
     const { Constellation } = await this.importationIPA;
     const opts: OptionsConstellation = {
       options: {
-        mode: this.enDéveloppement ? "dév" : "prod"
+        mode: this.enDéveloppement ? "dév" : "prod",
       },
       services: {
         dossier: {
           dossier: join(
             app.getPath("userData"),
             this.enDéveloppement ? "constl-dév" : "constl",
-          )
+          ),
         },
       },
       ...this.opts,
@@ -267,23 +267,26 @@ export class GestionnaireFenêtres {
   async gérerMessageAuthServeur(message: messageAuthServeur) {
     switch (message.contenu.type) {
       case "approuverRequête":
-        this.connexionServeur?.actions?.approuverRequête(message.contenu.idRequête);
+        this.connexionServeur?.actions?.approuverRequête(
+          message.contenu.idRequête,
+        );
         break;
 
       case "refuserRequête":
-        this.connexionServeur?.actions?.refuserRequête(message.contenu.idRequête);
+        this.connexionServeur?.actions?.refuserRequête(
+          message.contenu.idRequête,
+        );
         break;
 
       case "suivreRequêtes": {
-        const fOublierSuivi = await this.connexionServeur?.actions?.suivreRequêtes(
-          (requêtes) => {
+        const fOublierSuivi =
+          await this.connexionServeur?.actions?.suivreRequêtes((requêtes) => {
             const messageRetour: messageRequêtesConnexion = {
               type: "requêtesConnexion",
               requêtes,
             };
             this.envoyerMessageDuServeur(messageRetour);
-          },
-        );
+          });
         if (fOublierSuivi)
           this.requêtesServeur[message.contenu.idSuivi] = fOublierSuivi;
         break;
@@ -295,22 +298,25 @@ export class GestionnaireFenêtres {
         break;
 
       case "suivreConnexions": {
-        const fOublierSuivi = await this.connexionServeur?.actions?.suivreConnexions(
-          (connexions) => {
-            const messageRetour: messageConnexions = {
-              type: "connexions",
-              connexions,
-            };
-            this.envoyerMessageDuServeur(messageRetour);
-          },
-        );
+        const fOublierSuivi =
+          await this.connexionServeur?.actions?.suivreConnexions(
+            (connexions) => {
+              const messageRetour: messageConnexions = {
+                type: "connexions",
+                connexions,
+              };
+              this.envoyerMessageDuServeur(messageRetour);
+            },
+          );
         if (fOublierSuivi)
           this.requêtesServeur[message.contenu.idSuivi] = fOublierSuivi;
         break;
       }
 
       case "révoquerAccès":
-        this.connexionServeur?.actions?.révoquerAccès(message.contenu.idRequête);
+        this.connexionServeur?.actions?.révoquerAccès(
+          message.contenu.idRequête,
+        );
         break;
 
       default:

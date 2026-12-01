@@ -4,9 +4,7 @@ export const CODE_MESSAGE_POUR_IPA = "pourIpa";
 export const CODE_MESSAGE_D_IPA = "dIPA";
 export const CODE_CLIENT_PRÊT = "clientPrêt";
 export type messagePourServeur =
-  | messageInitServeur
-  | messageFermerServeur
-  | messageAuthServeur;
+  messageInitServeur | messageFermerServeur | messageAuthServeur;
 
 export type messageInitServeur = {
   type: "init";
