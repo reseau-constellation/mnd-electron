@@ -99,7 +99,6 @@ describe('Test fenêtre appli', function () {
     test('Démarrer serveur', async () => {
       const btnChangerServeur = await page.waitForSelector('#btn-changer-serveur');
       await btnChangerServeur.click();
-
       const état = JSON.parse(await élémentÉtatServeur.innerText()) as types.ÉtatServeur;
       expect(état['état']).to.equal('actif');
     });

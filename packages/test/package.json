@@ -69,11 +69,11 @@
     "vue-tsc": "2.1.10"
   },
   "dependencies": {
-    "@constl/ipa": "^2.0.5",
-    "@constl/mandataire": "^3.3.0",
+    "@constl/ipa": "^2.0.6",
+    "@constl/mandataire": "^3.3.3",
     "@constl/mandataire-electron-principal": "workspace:^",
     "@constl/mandataire-electron-rendu": "workspace:^",
-    "@constl/serveur": "^2.1.9",
+    "@constl/serveur": "^3.0.0",
     "@constl/vue": "^1.1.2",
     "@esbuild-plugins/node-globals-polyfill": "^0.2.3",
     "@mdi/font": "^7.4.47",

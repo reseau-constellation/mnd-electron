@@ -86,6 +86,9 @@ export class GestionnaireFenêtres {
   async initialiser() {
     const { Constellation } = await this.importationIPA;
     const opts: OptionsConstellation = {
+      options: {
+        mode: this.enDéveloppement ? "dév" : "prod"
+      },
       services: {
         dossier: {
           dossier: join(
