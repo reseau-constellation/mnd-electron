@@ -11,7 +11,7 @@
     "versionner": "pnpm lerna version"
   },
   "devDependencies": {
-    "lerna": "^9.0.0",
+    "lerna": "^10.0.0",
     "playwright": "^1.44.1",
     "vitest": "^4.0.0"
   }
