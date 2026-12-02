@@ -46,7 +46,7 @@ jobs:
         run: pnpm formatter
 
       - name: Envoyer couverure à Codecov
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
 
   test:
     name: Test
@@ -89,6 +89,6 @@ jobs:
         if: "!contains(matrix.os, 'ubuntu')"
 
       - name: Envoyer couverure à Codecov
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
