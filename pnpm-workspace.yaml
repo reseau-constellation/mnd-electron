@@ -23,4 +23,4 @@ minimumReleaseAgeExclude:
   - "@constl/serveur@3.0.0"
 
 overrides:
-  magic-string: "0.30.15"
+  magic-string: "0.30.21"
